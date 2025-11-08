@@ -17,9 +17,9 @@ class Verband {
 		$i = 0;
 		
 		$verbaende[$i] = new stdClass();
-		$verbaende[$i]->name = "TTVBW Südbaden";
+		$verbaende[$i]->name = "TTBW";
 		$verbaende[$i]->id = 1;
-		$verbaende[$i]->federation = "SbTTV";
+		$verbaende[$i]->federation = "TTBW";
 		$verbaende[$i]->domain = "http://ttbw.click-tt.de";
 		$verbaende[$i++]->url = "https://ttbw.click-tt.de/cgi-bin/WebObjects/nuLigaTTDE.woa/wa/";
 		

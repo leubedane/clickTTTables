@@ -33,6 +33,28 @@ class plgContenttt_verein  extends JPlugin
 	
 	// onPrepareContent, meaning the plugin is rendered at the first stage in preparing content for output
 	public function onContentPrepare($context, &$article, &$params, $limitstart=0 ) {
+
+		// Define patterns
+		$patterns = [
+			'table' => '/{ttverein_table[^}]*}/',
+			'formation' => '/{ttverein_formation[^}]*}/',
+			'timeTable' => '/{ttverein_timeTable[^}]*}/',
+			'matchNext' => '/{ttverein_matchNext[^}]*}/',
+			'matchHomeNext' => '/{ttverein_matchHomeNext[^}]*}/',
+		];
+				
+		// Quick check if any pattern exists
+		$hasMatches = false;
+		foreach ($patterns as $pattern) {
+			if (preg_match($pattern, $article->text)) {
+				$hasMatches = true;
+				break;
+			}
+		}
+		
+		if (!$hasMatches) {
+			return true;
+		}
 		
 		//start with the standard regex
 		$table_regex = "/{ttverein_table.*}/";
@@ -54,9 +76,9 @@ class plgContenttt_verein  extends JPlugin
 			return true;
 		}
 		
-		$this->verband = utf8_decode($this->params->def('Verband'));
-		$this->vereinsNr = utf8_decode($this->params->def('VereinsNummer'));
-		$this->vereinsId = utf8_decode($this->params->def('VereinsName'));
+		$this->verband = $this->params->def('Verband');
+		$this->vereinsNr = $this->params->def('VereinsNummer');
+		$this->vereinsId = $this->params->def('VereinsName');
 
 		$clickTT = new ClickTT($this->verband, $this->vereinsNr, $this->vereinsId);
 		//case table
@@ -70,6 +92,16 @@ class plgContenttt_verein  extends JPlugin
 			echo "<br/>";
 			echo "<br/>";
 		}
+
+		// $testHTML = '<table class="table table-bordered"><tr><td>TEST</td></tr></table>';
+		// $article->text = $testHTML . $article->text;
+		// $article->text = preg_replace_callback(
+		// 	$patterns['table'],
+		// 	function($matches) use ($clickTT) {
+		// 		return $this->replaceTable($matches[0], $clickTT);
+		// 	},
+		// 	$article->text
+		// );
 		if(count($table_matches[0])) {
 			//get params
 			$championship = $this->getParameter("champ", $table_matches[0][0]);
@@ -79,9 +111,12 @@ class plgContenttt_verein  extends JPlugin
 			$group = $this->getParameter('group', $table_matches[0][0]);
 			$table = $clickTT->getTeamTable($championship, $group);
 			$table =str_replace('<table>', '<table class="table table-bordered">', $table);
+			//echo preg_replace($table_regex, $table, $article->text, 1);
+			// echo "<br/> table: <br/>";
+			// echo $table;
 			$article->text = preg_replace($table_regex, $table, $article->text, 1);
 		}
-		//case positions 
+		// //case positions 
 		if(count($position_matches[0])) {
 			//get params
 			$championship = $this->getParameter("champ", $position_matches[0][0]);
@@ -103,7 +138,6 @@ class plgContenttt_verein  extends JPlugin
 			$championship = $this->getParameter("champ", $timeTable_matches[0][0]);
 			$group = $this->getParameter('group', $timeTable_matches[0][0]);
 			$teamTable = $this->getParameter('id', $timeTable_matches[0][0]);
-
 			$pageState = $this->params->get('Runde');
 			if(empty($championship)){
 				$championship = $this->params->get('champ');
@@ -135,6 +169,19 @@ class plgContenttt_verein  extends JPlugin
 			//show gameplan
 			$article->text = preg_replace($nextHomeMatch_regex, $table, $article->text, 1);
 		}
+	}
+
+	private function replaceTable($match, $clickTT) {
+		$championship = $this->getParameter("champ", $match);
+		if (empty($championship)) {
+			$championship = $this->params->get('champ');
+		}
+		$group = $this->getParameter('group', $match);
+		
+		$table = $clickTT->getTeamTable($championship, $group);
+		$table = str_replace('<table>', '<table class="table table-bordered">', $table);
+		
+		return $table;
 	}
 	
 	//this function gets the parameter for the given property in first argument in the given word (second parameter)

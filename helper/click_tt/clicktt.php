@@ -41,13 +41,13 @@ class ClickTT {
 
 		$this->clubName = $vereinsName;
 		if(!$id)
-			$this->clubID = $this->getClubIDByNummer($vereinsNummer);
+			$this->clubID = $this->getClubIDByNummer($vereinsName);
 		else
 			$this->clubID = $id;
 		if(DEBUG) echo "<br/>"."----".$this->clubID."----";
 
-
-		$this->setImageUrl("http://www.aggertalerttc.de/components/com_ttverein/images/");
+		
+		$this->setImageUrl("https://ttcborussia.de/images/click/");
 	}
 
 	function getCache($variable) {
@@ -105,10 +105,18 @@ class ClickTT {
 			return null;
 
 		$clubUrl = $this->buildClubSearchUrl($clubName);
-		$content = file_get_contents($clubUrl);
-		preg_match($this->getRegExp("SearchClubID"), $content, $id);
 
-		return intval($id[1]);
+		$content = file_get_contents($clubUrl);
+
+		if(preg_match($this->getRegExp("SearchClubID"), $content, $id)) {
+			return intval($id[1]);
+		}
+	
+		// Return null if no match found
+		if(DEBUG)
+			echo "<br />No club ID found for: $clubName";
+	
+		return $clubName;
 	}
 
 	function getSaisonStarts() {
@@ -258,26 +266,18 @@ class ClickTT {
 			return "";
 			
 		$content = $this->getUserAgentSite($this->buildTableUrl($championship, $group));
-
+		
 		preg_match("/<table class=\"result-set\" cellpadding=\"0\" border=\"0\" cellspacing=\"0\">(.*)<\/table>/Usi", $content, $table);
 		$table = $table[1];
-		/*
-		 * Auf und Abstiegspfeile ersetzen
-		*
-		* /WebObjects/Frameworks/TennisFramework.framework/WebServerResources/up_11x11.gif" width="11" height="11"
-		* /WebObjects/Frameworks/TennisFramework.framework/WebServerResources/up_grey_11x11.gif" width="11" height="11"
-		* /WebObjects/Frameworks/TennisFramework.framework/WebServerResources/down_grey_11x11.gif" width="11" height="11"
-		* /WebObjects/Frameworks/TennisFramework.framework/WebServerResources/down_11x11.gif" width="11" height="11"
-		*/
-
+		
 		$clickttImageUrl = "/WebObjects/nuLiga.woa/Frameworks/nuLigaFramework.framework/WebServerResources/img/icons/";
-		$clickttImageParams = '" width="11" height="11" />';
+		$clickttImageParams = '?nlv=d133ca48" width="11" height="11" />';
 		$newImageParams = '" width="11" height="5" />';
 
-		$table = str_replace($clickttImageUrl . "up_11x11.gif" . $clickttImageParams, $this->imageUrl . "aufstieg.png" . $newImageParams, $table);
-		$table = str_replace($clickttImageUrl . "up_grey_11x11.gif" . $clickttImageParams, $this->imageUrl . "relegation_auf.png" . $newImageParams, $table);
-		$table = str_replace($clickttImageUrl . "down_grey_11x11.gif" . $clickttImageParams, $this->imageUrl . "relegation_ab.png" . $newImageParams, $table);
-		$table = str_replace($clickttImageUrl . "down_11x11.gif" . $clickttImageParams, $this->imageUrl . "abstieg.png" . $newImageParams, $table);
+		$table = str_replace($clickttImageUrl . "up_11x11.gif" . $clickttImageParams, $this->imageUrl . "up.png" . $newImageParams, $table);
+		$table = str_replace($clickttImageUrl . "up_grey_11x11.gif" . $clickttImageParams, $this->imageUrl . "up.png" . $newImageParams, $table);
+		$table = str_replace($clickttImageUrl . "down_grey_11x11.gif" . $clickttImageParams, $this->imageUrl . "down.png" . $newImageParams, $table);
+		$table = str_replace($clickttImageUrl . "down_11x11.gif" . $clickttImageParams, $this->imageUrl . "down.png" . $newImageParams, $table);
 
 		/*
 		 * Relative Links in absolute click-tt.de Links umwandeln.
@@ -285,6 +285,7 @@ class ClickTT {
 		*/
 		$table = str_replace('href="/cgi-bin/WebObjects/', 'target="_blank" href="' . $this->verband->domain . '/cgi-bin/WebObjects/', $table);
 
+		
 		/*
 		 * XHTML Komform
 		* ein <a>-Tag hat kein alt-Attribut
