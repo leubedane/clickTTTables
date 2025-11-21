@@ -271,13 +271,11 @@ class ClickTT {
 		$table = $table[1];
 		
 		$clickttImageUrl = "/WebObjects/nuLiga.woa/Frameworks/nuLigaFramework.framework/WebServerResources/img/icons/";
-		$clickttImageParams = '?nlv=d133ca48" width="11" height="11" />';
-		$newImageParams = '" width="11" height="5" />';
 
-		$table = str_replace($clickttImageUrl . "up_11x11.gif" . $clickttImageParams, $this->imageUrl . "up.png" . $newImageParams, $table);
-		$table = str_replace($clickttImageUrl . "up_grey_11x11.gif" . $clickttImageParams, $this->imageUrl . "up.png" . $newImageParams, $table);
-		$table = str_replace($clickttImageUrl . "down_grey_11x11.gif" . $clickttImageParams, $this->imageUrl . "down.png" . $newImageParams, $table);
-		$table = str_replace($clickttImageUrl . "down_11x11.gif" . $clickttImageParams, $this->imageUrl . "down.png" . $newImageParams, $table);
+		$table = str_replace($clickttImageUrl . "up_11x11.gif", $this->imageUrl . "up.png" , $table);
+		$table = str_replace($clickttImageUrl . "up_grey_11x11.gif" , $this->imageUrl . "up.png" , $table);
+		$table = str_replace($clickttImageUrl . "down_grey_11x11.gif", $this->imageUrl . "down.png" , $table);
+		$table = str_replace($clickttImageUrl . "down_11x11.gif", $this->imageUrl . "down.png" , $table);
 
 		/*
 		 * Relative Links in absolute click-tt.de Links umwandeln.
