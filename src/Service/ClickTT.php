@@ -769,7 +769,8 @@ class ClickTT
             return '';
         }
 
-        return '<img src="' . $this->escape($this->imageUrl . $file) . '" alt="" /> ';
+        return '<img src="' . $this->escape($this->imageUrl . $file)
+            . '" alt="" width="11" height="11" style="width:11px;height:11px;vertical-align:middle;" /> ';
     }
 
     private function formatDate(string $isoDate): string
