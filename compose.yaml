@@ -1,0 +1,55 @@
+services:
+  package:
+    image: joomla:6.2-apache
+    entrypoint: ["php", "/src/docker/package.php"]
+    environment:
+      PLUGIN_ZIP: /dist/plg_content_tt_verein.zip
+    volumes:
+      - ./:/src:ro
+      - plugin-dist:/dist
+
+  database:
+    image: mariadb:lts
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_DATABASE: joomla
+      MARIADB_USER: joomla
+      MARIADB_PASSWORD: "joomla-test-password"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+    volumes:
+      - database:/var/lib/mysql
+    restart: unless-stopped
+
+  joomla:
+    image: joomla:6.2-apache
+    ports:
+      - "127.0.0.1:8080:80"
+    environment:
+      JOOMLA_DB_HOST: database
+      JOOMLA_DB_NAME: joomla
+      JOOMLA_DB_USER: joomla
+      JOOMLA_DB_PASSWORD: "joomla-test-password"
+      JOOMLA_SITE_NAME: "TT Verein Test"
+      JOOMLA_ADMIN_USER: "Administrator"
+      JOOMLA_ADMIN_USERNAME: "admin"
+      JOOMLA_ADMIN_PASSWORD: "ChangeMeNow123!"
+      JOOMLA_ADMIN_EMAIL: "admin@example.com"
+      JOOMLA_EXTENSIONS_PATHS: /tmp/plugin/plg_content_tt_verein.zip
+    volumes:
+      - joomla:/var/www/html
+      - plugin-dist:/tmp/plugin
+    depends_on:
+      database:
+        condition: service_healthy
+      package:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  database:
+  joomla:
+  plugin-dist:

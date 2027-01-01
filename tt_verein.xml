@@ -1,36 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
-<extension version="5.0.0" type="plugin" group="content" method="upgrade">
+<extension version="6.0.0" type="plugin" group="content" method="upgrade">
 	<name>Content - TT_Verein</name>
 	<author>Dane Leube</author>
-	<creationDate>Juni 2012</creationDate>
-	<copyright>(C) 2013 Dane Leube</copyright>
+	<creationDate>Januar 2027</creationDate>
+	<copyright>(C) 2027 Dane Leube</copyright>
 	<license>http://www.gnu.org/copyleft/gpl.html GNU/GPL</license>
 	<authorEmail>jugend@ttvettlingen.de</authorEmail>
-	<authorUrl>http://ttvettlingen.be</authorUrl>
-	<version>1.0.0</version>
-	<description>Dieses Plugin unterstützt Tischtennisvereine beim Einbinden von Tabellen, Spielplänen und Aufstellungen in Artikel</description>
-	<config>
-	<fields name="params">
-		<fieldset name="Vereinsdaten" group="category" label="Vereinsdaten">
-			<field name="VereinsName" type="text" default="0" label="Vereinsname" description="Der Name ihres Vereins" />
-			<field name="VereinsNummer" type="text" default="0" label="Vereinsnummer" description="Die Vereinsnummer" />
-			<field name="Runde" type="radio" default="vorrunde" label="Runde" description="Um welche Runde handelt es sich?">
-			  <option value="vorrunde">Vorrunde</option>
-			  <option value="rueckrunde">Rückrunde</option>
-			</field>
-			<field name="Verband" type="radio" default="TTBW" label="Verband" description="Der Verband des Vereins">
-			  <option value="1">TTBW</option>
-			  <option value="2">Badischer Tischtennisverband</option>
-			</field>
-			<field name="champ" type="text" default="0" label="Championship" description="Championship abkz." />
-		</fieldset>
-		</fields>
-		</config>
-
+	<authorUrl>https://github.com/leubedane/clickTTTables</authorUrl>
+	<version>2.0.0</version>
+	<description>Zeigt Tabellen, Spielpläne, Aufstellungen und kommende Spiele von myTischtennis.de/click-TT in Joomla-Artikeln an.</description>
+	<namespace path="src">ClickTT\Plugin\Content\TtVerein</namespace>
 	<files>
-		<file plugin="tt_verein">tt_verein.php</file>
+		<folder plugin="tt_verein">services</folder>
+		<folder>src</folder>
 		<folder>css</folder>
-		<folder>helper</folder>
 	</files>
+	<config>
+		<fields name="params">
+			<fieldset name="Vereinsdaten" label="Vereinsdaten">
+				<field name="VereinsName" type="text" default="TTC Borussia Grißheim" label="Vereinsname" description="Der Name des Vereins, wie er auf myTischtennis.de angezeigt wird." />
+				<field name="VereinsNummer" type="text" default="2062035" label="Vereinsnummer" description="Die Club-ID auf myTischtennis.de (z. B. 2062035)." />
+				<field name="Saison" type="text" default="26--27" label="Saison" description="Die Saison im Format 26--27." />
+				<field name="Verband" type="list" default="TTBW" label="Verband" description="Der Verband des Vereins.">
+					<option value="TTBW">TTBW</option>
+					<option value="BaTTV">Badischer Tischtennisverband</option>
+					<option value="HaTTV">Hamburg (HaTTV)</option>
+					<option value="TTVWH">Westfalen (TTVWH)</option>
+					<option value="WTTV">Westdeutschland (WTTV)</option>
+					<option value="BTTV">Bayern (BTTV)</option>
+				</field>
+				<field name="Runde" type="list" default="vorrunde" label="Runde" description="Standard-Runde für Spielplan und Aufstellung.">
+					<option value="vorrunde">Vorrunde</option>
+					<option value="rueckrunde">Rückrunde</option>
+					<option value="gesamt">Gesamt</option>
+				</field>
+				<field name="group" type="text" default="527800" label="Standard-Gruppen-ID" description="Fallback für Shortcodes ohne group-Attribut (z. B. 527800)." />
+				<field name="TeamId" type="text" default="3094991" label="Standard-Team-ID" description="Fallback für Shortcodes ohne id-Attribut (z. B. 3094991)." />
+				<field name="champ" type="text" default="" label="Championship (Alt)" description="Optionaler Fallback für die Saison (alte Konfiguration)." />
+			</fieldset>
+		</fields>
+	</config>
 </extension>
-
