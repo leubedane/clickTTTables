@@ -1,0 +1,55 @@
+name: Package Joomla Plugin
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read version from manifest
+        id: version
+        run: |
+          version=$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' tt_verein.xml | head -n 1)
+          if [ -z "$version" ]; then
+            echo "Could not determine version from tt_verein.xml" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Build installable Joomla zip
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mkdir -p dist
+          zip -r "dist/plg_content_tt_verein-${VERSION}.zip" \
+            tt_verein.xml services src css \
+            -x '*.DS_Store'
+
+      - name: Upload zip as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: plg_content_tt_verein-${{ steps.version.outputs.version }}
+          path: dist/*.zip
+          if-no-files-found: error
+
+      - name: Attach zip to GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/*.zip \
+            --title "TT Verein ${GITHUB_REF_NAME}" \
+            --generate-notes
