@@ -38,12 +38,46 @@ jobs:
             tt_verein.xml services src css \
             -x '*.DS_Store'
 
+      - name: Verify installable zip layout
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          python3 - <<'PY'
+          import sys, zipfile
+          path = f"dist/plg_content_tt_verein-{__import__('os').environ['VERSION']}.zip"
+          names = zipfile.ZipFile(path).namelist()
+          required = [
+              "tt_verein.xml",
+              "services/provider.php",
+              "src/Extension/TtVerein.php",
+              "src/Service/ClickTT.php",
+          ]
+          missing = [name for name in required if name not in names]
+          if missing:
+              raise SystemExit(f"Invalid Joomla package, missing at zip root: {missing}")
+          if any(name.startswith("/") or name.startswith("clickTTTables-") for name in names):
+              raise SystemExit("Manifest must be at the zip root and the zip must not contain a top-level folder")
+          print("Valid Joomla plugin zip:", path)
+          print("Files:", ", ".join(names))
+          PY
+
       - name: Upload zip as workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: plg_content_tt_verein-${{ steps.version.outputs.version }}
           path: dist/*.zip
           if-no-files-found: error
+
+      - name: Write summary
+        run: |
+          {
+            echo "### Joomla plugin package"
+            echo ""
+            echo "Installable zip: dist/plg_content_tt_verein-${{ steps.version.outputs.version }}.zip"
+            echo ""
+            echo "> Download the .zip from **Releases**, not from the workflow artifacts."
+            echo "> GitHub wraps Actions artifacts in an extra zip, which Joomla cannot install directly."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Attach zip to GitHub release
         if: startsWith(github.ref, 'refs/tags/v')
